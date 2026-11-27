@@ -52,6 +52,32 @@ Required columns: `revenue`, `expenses`. Optional: `name`, `industry`, `marketin
 py manage.py test
 ```
 
-## Configuration
+## Deploy on Render
 
-Set `DJANGO_SECRET_KEY` and `DJANGO_DEBUG=0` in the environment before deploying.
+In the **New Web Service** form, use these settings:
+
+| Setting | Value |
+| --- | --- |
+| Language | Python 3 |
+| Branch | `main` |
+| Root Directory | *(leave empty)* |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `bash start.sh` |
+
+Then add these environment variables:
+
+| Key | Value |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | click **Generate** |
+| `DATABASE_URL` | *(optional)* a Postgres connection URL, so saved data survives restarts |
+
+`start.sh` runs database migrations, then starts gunicorn. Render sets `RENDER` and `RENDER_EXTERNAL_HOSTNAME` automatically. These turn off debug mode, allow the Render hostname, and enable secure cookies.
+
+After the deploy, open your service URL (for example `https://profitlify-render.onrender.com/`). You should see `{"service": "Profitly API", "status": "ok", ...}`.
+
+**About the free plan:** the service sleeps after about 15 minutes without traffic and takes about a minute to wake up. Without `DATABASE_URL`, data is stored in SQLite and is reset whenever the service restarts or redeploys. Single-business analysis still works, since it doesn't need saved data.
+
+Optional variables:
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated; the default is `https://*.vercel.app`.
+- `DJANGO_ALLOWED_HOSTS`: comma-separated.
+- `DJANGO_DEBUG`: `1` turns on debug mode. Don't use it in production.

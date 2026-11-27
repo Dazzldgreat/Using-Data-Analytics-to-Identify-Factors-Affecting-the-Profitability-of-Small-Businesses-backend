@@ -234,5 +234,13 @@ def frontend_view(request, path=""):
         return serve(request, path, document_root=dist)
     index = dist / "index.html"
     if not index.is_file():
-        raise Http404("Frontend build not found. Run 'npm run build' in the frontend folder.")
+        if path:
+            raise Http404("Not found.")
+        # API-only deployment (e.g. Render): a simple health/status response at the root URL.
+        return JsonResponse({
+            "service": "Profitly API",
+            "status": "ok",
+            "currency": "NGN",
+            "endpoints": ["/api/workspace/", "/api/assess/", "/api/analytics/"],
+        })
     return FileResponse(index.open("rb"), content_type="text/html")
